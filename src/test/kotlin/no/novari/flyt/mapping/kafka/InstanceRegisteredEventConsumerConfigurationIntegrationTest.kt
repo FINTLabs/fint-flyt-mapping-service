@@ -79,14 +79,18 @@ class InstanceRegisteredEventConsumerConfigurationIntegrationTest {
 
     @BeforeEach
     fun waitForAssignment() {
-        listeners.listenerContainers.forEach { ContainerTestUtils.waitForAssignment(it, 2) }
+        // One container per topic, each with one partition.
+        listeners.listenerContainers.forEach { ContainerTestUtils.waitForAssignment(it, 1) }
     }
 
     @Test
-    fun `both topics are consumed in the application group`() {
-        assertThat(listeners.listenerContainers.map { it.groupId }).containsExactly("test-mapping-service")
-        assertThat(listeners.listenerContainers.flatMap { it.containerProperties.topics!!.toList() })
-            .containsExactlyInAnyOrder(instanceRegisteredTopic.name, instanceRequestedForRetryTopic.name)
+    fun `each topic has its own listener in the application group`() {
+        assertThat(listeners.listenerContainers.map { it.groupId }).containsOnly("test-mapping-service")
+        assertThat(listeners.listenerContainers.map { it.containerProperties.topics!!.toList() })
+            .containsExactlyInAnyOrder(
+                listOf(instanceRegisteredTopic.name),
+                listOf(instanceRequestedForRetryTopic.name),
+            )
     }
 
     @Test

@@ -62,8 +62,16 @@ class InstanceRegisteredEventConsumerConfiguration {
 class InstanceEventListener(
     private val processingService: InstanceProcessingService,
 ) {
-    @KafkaListener(topics = ["#{@instanceRegisteredTopic.name}", "#{@instanceRequestedForRetryTopic.name}"])
-    fun on(
+    // One listener (and thread) per topic in the same group, so a retry waiting for its back-off does not hold back
+    // new instances.
+    @KafkaListener(topics = ["#{@instanceRegisteredTopic.name}"])
+    fun onRegistered(
+        instance: InstanceObject,
+        @Header(INSTANCE_FLOW_HEADERS_KEY) headers: InstanceFlowHeaders,
+    ) = processingService.process(instance, headers)
+
+    @KafkaListener(topics = ["#{@instanceRequestedForRetryTopic.name}"])
+    fun onRequestedForRetry(
         instance: InstanceObject,
         @Header(INSTANCE_FLOW_HEADERS_KEY) headers: InstanceFlowHeaders,
     ) = processingService.process(instance, headers)
