@@ -82,7 +82,7 @@ C4Container
 C4Component
     title Components in fint-flyt-mapping-service
 
-    Component(consumer, "Kafka listener", "flyt-kafka 8", "One @KafkaListener. Retries with exponential backoff, then GENERAL_SYSTEM_ERROR.")
+    Component(consumer, "Kafka listeners", "flyt-kafka 8", "One @KafkaListener per topic in the same group, so a retry in backoff does not hold back new instances. Retries with exponential backoff, then GENERAL_SYSTEM_ERROR.")
     ContainerQueue_Ext(kafka, "Kafka", "Topic", "instance-registered, instance-requested-for-retry, instance-mapped, instance-error")
     Component(processing, "InstanceProcessingService", "Service", "Fetches configuration, maps, publishes the result or an error event.")
     Component(producers, "Kafka producers", "flyt-kafka", "Publish instance-mapped and instance-error.")
